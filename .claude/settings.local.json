@@ -52,7 +52,18 @@
       "Bash(cp /tmp/gsd-sdk ~/bin/gsd-sdk)",
       "Bash(mkdir -p ~/bin)",
       "Bash(export PATH=\"$HOME/bin:$PATH\")",
-      "Bash(grep -v \"auth\\\\\\\\.admin\\\\\\\\.listUsers\" lib/actions/teams.ts)"
+      "Bash(grep -v \"auth\\\\\\\\.admin\\\\\\\\.listUsers\" lib/actions/teams.ts)",
+      "Bash(grep \"filters\\\\\\\\.userId\" lib/actions/workouts.ts)",
+      "Bash(grep \"eq\\('user_id', filters\\\\\\\\.userId\\)\" lib/actions/workouts.ts)",
+      "Bash(grep \"user_email.*profiles\\\\\\\\.email\" lib/actions/workouts.ts)",
+      "Bash(chmod +x /tmp/update-roadmap.sh)",
+      "Bash(/tmp/update-roadmap.sh)",
+      "Skill(gsd-complete-milestone)",
+      "Bash(find *)",
+      "Bash(grep -E \"\\\\\\\\.sql$|diagnose|fix\")",
+      "Skill(gsd-next)",
+      "Bash(git remote *)",
+      "Bash(git push *)"
     ]
   }
 }
