@@ -8,11 +8,11 @@ import { Plus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 
 interface WorkoutsPageProps {
-  searchParams: {
+  searchParams: Promise<{
     startDate?: string
     endDate?: string
     userId?: string
-  }
+  }>
 }
 
 export default async function WorkoutsPage({
@@ -26,11 +26,14 @@ export default async function WorkoutsPage({
     return <div className="container py-8">未登录</div>
   }
 
+  // Next.js 15+ searchParams 是 Promise
+  const params = await searchParams
+
   // 获取训练记录 (支持 userId 筛选)
   const result = await getWorkouts({
-    startDate: searchParams.startDate,
-    endDate: searchParams.endDate,
-    userId: searchParams.userId,
+    startDate: params.startDate,
+    endDate: params.endDate,
+    userId: params.userId,
   })
 
   // 获取小组成员 (用于筛选器)
@@ -84,7 +87,7 @@ export default async function WorkoutsPage({
       ) : (
         <div className="space-y-4">
           {workouts.map((workout) => (
-            <WorkoutCard key={workout.id} workout={workout} showUser={!searchParams.userId} />
+            <WorkoutCard key={workout.id} workout={workout} showUser={!params.userId} />
           ))}
         </div>
       )}

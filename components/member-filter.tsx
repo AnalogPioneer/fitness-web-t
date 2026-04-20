@@ -33,12 +33,22 @@ export function MemberFilter({ members, currentUserId }: MemberFilterProps) {
     router.push(`/workouts?${params.toString()}`)
   }
 
+  // 获取当前选中成员的显示文本
+  const getSelectedLabel = () => {
+    if (!selectedUserId) return '所有成员'
+    const member = members.find(m => m.user_id === selectedUserId)
+    if (!member) return '所有成员'
+    return member.email + (member.user_id === currentUserId ? ' (我)' : '')
+  }
+
   return (
     <div className="flex items-center gap-2">
       <span className="text-sm text-gray-600">查看成员:</span>
       <Select value={selectedUserId} onValueChange={handleChange}>
         <SelectTrigger className="w-[200px]">
-          <SelectValue placeholder="所有成员" />
+          <SelectValue placeholder="所有成员">
+            {getSelectedLabel()}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="">所有成员</SelectItem>

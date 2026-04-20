@@ -144,3 +144,34 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION auto_create_team_and_profile_for_new_user();
+
+-- ============================================================================
+-- BACKFILL FOR EXISTING USERS
+-- ============================================================================
+-- Purpose: Create team, team_members, and profiles records for users who
+-- registered before this migration ran (trigger only fires for new users)
+
+DO $$
+DECLARE
+  user_record RECORD;
+  new_team_id UUID;
+  new_invite_code TEXT;
+BEGIN
+  FOR user_record IN SELECT id, email FROM auth.users LOOP
+    -- Generate 6-character alphanumeric invite code (same algorithm as trigger)
+    new_invite_code := UPPER(SUBSTRING(MD5(RANDOM()::TEXT || CLOCK_TIMESTAMP()::TEXT) FROM 1 FOR 6));
+
+    -- Create team with generated invite code
+    INSERT INTO teams (invite_code)
+    VALUES (new_invite_code)
+    RETURNING id INTO new_team_id;
+
+    -- Create team membership
+    INSERT INTO team_members (team_id, user_id)
+    VALUES (new_team_id, user_record.id);
+
+    -- Create profile with user email
+    INSERT INTO profiles (user_id, email)
+    VALUES (user_record.id, user_record.email);
+  END LOOP;
+END $$;
